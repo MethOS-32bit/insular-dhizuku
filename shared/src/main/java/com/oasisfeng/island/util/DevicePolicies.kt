@@ -39,67 +39,74 @@ typealias DPM = DevicePolicyManager
  *
  * Created by Oasis on 2016/6/14.
  */
-class DevicePolicies(context: Context, val manager: DevicePolicyManager) {
+class DevicePolicies private constructor(context: Context, val manager: DevicePolicyManager,
+        /** The admin component to pass to [DevicePolicyManager] APIs: Insular's own, or Dhizuku's if [isDhizukuOwner]. */
+        val admin: ComponentName,
+        /** Whether this instance borrows the device owner privilege from Dhizuku. See [DhizukuOwner]. */
+        val isDhizukuOwner: Boolean) {
 
-    private val mAppContext: Context
+    private val mAppContext: Context = context.applicationContext ?: context
 
-    init {
-    	mAppContext = context.applicationContext
-        cacheDeviceAdminComponent(context)
-    }
+    constructor(context: Context, manager: DevicePolicyManager) : this(context, manager, ownAdmin(context), false)
 
-    constructor(context: Context) : this(context, manager = context.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager)
+    /** Picks the Dhizuku-backed device owner in the owner user if opted in and Insular is not the device owner itself. */
+    constructor(context: Context) : this(context, select(context))
+    private constructor(context: Context, selected: Pair<DevicePolicyManager, ComponentName?>)
+            : this(context, selected.first, selected.second ?: ownAdmin(context), selected.second != null)
 
-    val isManagedProfile: Boolean; get() = manager.isManagedProfile(sAdmin)
+    val isManagedProfile: Boolean; get() = ! isDhizukuOwner && manager.isManagedProfile(admin)
 
     val isProfileOwner: Boolean
-        get() = manager.isProfileOwnerApp(Modules.MODULE_ENGINE)
+        get() = ! isDhizukuOwner && manager.isProfileOwnerApp(Modules.MODULE_ENGINE)
 
+    /** True if Insular can manage apps in the calling user, as profile owner, device owner, or through Dhizuku. */
     val isProfileOrDeviceOwnerOnCallingUser: Boolean
-        get() = isProfileOwner || Users.isParentProfile() && isActiveDeviceOwner
+        get() = isProfileOwner || Users.isParentProfile() && (isDhizukuOwner || isActiveDeviceOwner)
 
+    /** Whether Insular itself is the device owner. Always false when borrowing device owner from Dhizuku. */
     val isActiveDeviceOwner: Boolean
-        @OwnerUser get() = manager.isAdminActive(sAdmin) && manager.isDeviceOwnerApp(sAdmin.packageName)   // Fall-back check, only if we are the device owner.
+        @OwnerUser get() = ! isDhizukuOwner && manager.isAdminActive(sAdmin) && manager.isDeviceOwnerApp(sAdmin.packageName)   // Fall-back check, only if we are the device owner.
 
     var isBackupServiceEnabled: Boolean
         /** @see DevicePolicyManager.isBackupServiceEnabled */ // Hidden on Android 7.1.x
-        @SuppressLint("NewApi") get() = manager.isBackupServiceEnabled(sAdmin)
-        @RequiresApi(N_MR1) @SuppressLint("NewApi") set(enabled) { manager.setBackupServiceEnabled(sAdmin, enabled) }
+        @SuppressLint("NewApi") get() = manager.isBackupServiceEnabled(admin)
+        @RequiresApi(N_MR1) @SuppressLint("NewApi") set(enabled) { manager.setBackupServiceEnabled(admin, enabled) }
 
     /** @return the package name of current device owner, null if none or empty string if unknown. */
     @OwnerUser fun getDeviceOwner(): String? = Hacks.DevicePolicyManager_getDeviceOwner.let { when {
         ! it.isAbsent -> it.invoke().on(manager)
-        isActiveDeviceOwner -> sAdmin.packageName
+        isActiveDeviceOwner -> admin.packageName
+        isDhizukuOwner -> admin.packageName
         else -> ""
     }}
 
     /** @return true if successfully enabled, false if package not found or not system app.
      *  @see DevicePolicyManager.enableSystemApp */
     fun enableSystemApp(pkg: String): Boolean =
-        try { manager.enableSystemApp(sAdmin, pkg); true }
+        try { manager.enableSystemApp(admin, pkg); true }
         catch (e: IllegalArgumentException) { false }   // When package is not present on this device.
 
     /** @see DevicePolicyManager.enableSystemApp */
-    fun enableSystemAppByIntent(intent: Intent): Boolean = manager.enableSystemApp(sAdmin, intent) > 0
+    fun enableSystemAppByIntent(intent: Intent): Boolean = manager.enableSystemApp(admin, intent) > 0
 
     fun addUserRestrictionIfNeeded(key: String) {
         if (isProfileOwner && UserManager.DISALLOW_SET_WALLPAPER == key) return // Immutable
-        if (! manager.getUserRestrictions(sAdmin).containsKey(key))
-            manager.addUserRestriction(sAdmin, key)
+        if (! manager.getUserRestrictions(admin).containsKey(key))
+            manager.addUserRestriction(admin, key)
     }
 
     fun clearUserRestrictionsIfNeeded(key: String) {
         if (isProfileOwner && UserManager.DISALLOW_SET_WALLPAPER == key) return // Immutable
-        if (manager.getUserRestrictions(sAdmin).containsKey(key))
-            manager.clearUserRestriction(sAdmin, key)
+        if (manager.getUserRestrictions(admin).containsKey(key))
+            manager.clearUserRestriction(admin, key)
     }
 
     /** @see DevicePolicyManager.isPackageSuspended */
-    @Throws(NameNotFoundException::class) fun isPackageSuspended(pkg: String) = manager.isPackageSuspended(sAdmin, pkg) // Helper due to exception
+    @Throws(NameNotFoundException::class) fun isPackageSuspended(pkg: String) = manager.isPackageSuspended(admin, pkg) // Helper due to exception
 
     /** @see DevicePolicyManager.addCrossProfileIntentFilter */
     fun addCrossProfileIntentFilter(filter: IntentFilter, flags: Int) = // Helper for IntentFilters, which may throw.
-        manager.addCrossProfileIntentFilter(sAdmin, filter, flags)
+        manager.addCrossProfileIntentFilter(admin, filter, flags)
 
     /** @return Whether the hidden setting of the package was successfully updated. */
     fun setApplicationHidden(pkg: String, hidden: Boolean): Boolean {
@@ -119,20 +126,20 @@ class DevicePolicies(context: Context, val manager: DevicePolicyManager) {
 
     /** @return Whether the hidden setting of the package was successfully updated. */
     fun setApplicationHiddenWithoutAppOpsSaver(pkg: String?, hidden: Boolean): Boolean =
-        manager.setApplicationHidden(sAdmin, pkg, hidden).also { changed ->
+        manager.setApplicationHidden(admin, pkg, hidden).also { changed ->
             if (changed && ! hidden)
                 Modules.broadcast(mAppContext, Intent(ACTION_PACKAGE_UNFROZEN, Uri.fromParts("package", pkg, null))) }
 
     fun setUserRestriction(restriction: String, enabled: Boolean) =
-        if (enabled) manager.addUserRestriction(sAdmin, restriction)
-        else manager.clearUserRestriction(sAdmin, restriction)
+        if (enabled) manager.addUserRestriction(admin, restriction)
+        else manager.clearUserRestriction(admin, restriction)
 
     @RequiresApi(Build.VERSION_CODES.R) fun setCrossProfilePackages(packages: Set<String>) {
-        manager.setCrossProfilePackages(sAdmin, packages.plus(Modules.MODULE_ENGINE))
+        manager.setCrossProfilePackages(admin, packages.plus(Modules.MODULE_ENGINE))
     }
 
     @RequiresApi(Build.VERSION_CODES.R) fun ensureCrossProfileReady() {
-        val packages = manager.getCrossProfilePackages(sAdmin)
+        val packages = manager.getCrossProfilePackages(admin)
         if (Modules.MODULE_ENGINE in packages) return
         setCrossProfilePackages(packages)   // MODULE_ENGINE will be added
         val op = AppOpsManager.permissionToOp(INTERACT_ACROSS_PROFILES)!!
@@ -142,23 +149,23 @@ class DevicePolicies(context: Context, val manager: DevicePolicyManager) {
     @RequiresApi(P) private constructor(context: Context, profile: UserHandle) : this(createProfileAppContext(context, profile))
 
     fun parent(): DevicePolicies {
-        return DevicePolicies(mAppContext, manager.getParentProfileInstance(sAdmin))
+        return DevicePolicies(mAppContext, manager.getParentProfileInstance(admin), admin, isDhizukuOwner)
     }
 
     /* Helpers for general APIs in DevicePolicyManager */
     interface TriConsumer<A, B, C> { fun accept(a: A, b: B, c: C) }
     interface QuadConsumer<A, B, C, D> { fun accept(a: A, b: B, c: C, d: D) }
 
-    /* Java */fun execute(callee: BiConsumer<DPM, ComponentName>) = callee.accept(manager, sAdmin)
-    /* Java */fun <A> execute(callee: TriConsumer<DPM, ComponentName, A>, a: A) = callee.accept(manager, sAdmin, a)
-    fun <A> execute(callee: Function3<DPM, ComponentName, A, Unit>, a: A) = callee.invoke(manager, sAdmin, a)
-    /* Java */fun <A, B> execute(callee: QuadConsumer<DPM, ComponentName, A, B>, a: A, b: B) = callee.accept(manager, sAdmin, a, b)
-    fun <A, B> execute(callee: Function4<DPM, ComponentName, A, B, Unit>, a: A, b: B) = callee.invoke(manager, sAdmin, a, b)
-    operator fun <T> invoke(callee: Function2<DPM, ComponentName, T>): T = callee.invoke(manager, sAdmin)
-    operator fun <A, T> invoke(callee: Function3<DPM, ComponentName, A, T>, a: A): T = callee.invoke(manager, sAdmin, a)
-    operator fun <A, B, T> invoke(callee: Function4<DPM, ComponentName, A, B, T>, a: A, b: B): T = callee.invoke(manager, sAdmin, a, b)
-    operator fun <A, B, C, T> invoke(callee: Function5<DPM, ComponentName, A, B, C, T>, a: A, b: B, c: C): T = callee.invoke(manager, sAdmin, a, b, c)
-    operator fun <A, B, C, D, T> invoke(callee: Function6<DPM, ComponentName, A, B, C, D, T>, a: A, b: B, c: C, d: D): T = callee.invoke(manager, sAdmin, a, b, c, d)
+    /* Java */fun execute(callee: BiConsumer<DPM, ComponentName>) = callee.accept(manager, admin)
+    /* Java */fun <A> execute(callee: TriConsumer<DPM, ComponentName, A>, a: A) = callee.accept(manager, admin, a)
+    fun <A> execute(callee: Function3<DPM, ComponentName, A, Unit>, a: A) = callee.invoke(manager, admin, a)
+    /* Java */fun <A, B> execute(callee: QuadConsumer<DPM, ComponentName, A, B>, a: A, b: B) = callee.accept(manager, admin, a, b)
+    fun <A, B> execute(callee: Function4<DPM, ComponentName, A, B, Unit>, a: A, b: B) = callee.invoke(manager, admin, a, b)
+    operator fun <T> invoke(callee: Function2<DPM, ComponentName, T>): T = callee.invoke(manager, admin)
+    operator fun <A, T> invoke(callee: Function3<DPM, ComponentName, A, T>, a: A): T = callee.invoke(manager, admin, a)
+    operator fun <A, B, T> invoke(callee: Function4<DPM, ComponentName, A, B, T>, a: A, b: B): T = callee.invoke(manager, admin, a, b)
+    operator fun <A, B, C, T> invoke(callee: Function5<DPM, ComponentName, A, B, C, T>, a: A, b: B, c: C): T = callee.invoke(manager, admin, a, b, c)
+    operator fun <A, B, C, D, T> invoke(callee: Function6<DPM, ComponentName, A, B, C, D, T>, a: A, b: B, c: C, d: D): T = callee.invoke(manager, admin, a, b, c, d)
 
     enum class PreferredActivity(private val action: String, decorator: IntentFilter.() -> Unit) {
         Home(Intent.ACTION_MAIN, { addCategory(Intent.CATEGORY_HOME); addCategory(Intent.CATEGORY_DEFAULT) }),
@@ -180,18 +187,18 @@ class DevicePolicies(context: Context, val manager: DevicePolicyManager) {
 
     fun setPersistentPreferredActivity(filter: PreferredActivity, component: ComponentName) {
         Log.d(TAG, "Set PPA [${filter.name}] to ${component.flattenToShortString()}")
-        manager.addPersistentPreferredActivity(sAdmin, filter.filter, component)
+        manager.addPersistentPreferredActivity(admin, filter.filter, component)
     }
 
     fun clearPersistentPreferredActivity(filter: PreferredActivity) {
         val pkg = findUniqueMatchingActivity(filter).packageName
         Log.d(TAG, "Clear PPA for $pkg")
-        manager.clearPackagePersistentPreferredActivities(sAdmin, pkg)
+        manager.clearPackagePersistentPreferredActivities(admin, pkg)
     }
 
     fun clearPersistentPreferredActivity(pkg: String) {
         Log.d(TAG, "Clear PPA for $pkg")
-        manager.clearPackagePersistentPreferredActivities(sAdmin, pkg)
+        manager.clearPackagePersistentPreferredActivities(admin, pkg)
     }
 
     internal fun findUniqueMatchingActivity(filter: PreferredActivity): ComponentName {
@@ -230,8 +237,17 @@ class DevicePolicies(context: Context, val manager: DevicePolicyManager) {
             catch (e: RuntimeException) { null }
         }
 
-        private fun cacheDeviceAdminComponent(context: Context) {
-            sAdmin = DeviceAdmins.getComponentName(context)
+        /** Insular's own admin component (cached). */
+        private fun ownAdmin(context: Context): ComponentName = DeviceAdmins.getComponentName(context).also { sAdmin = it }
+
+        private fun select(context: Context): Pair<DevicePolicyManager, ComponentName?> {
+            val native = context.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
+            // Context may belong to a profile (see the private constructor with UserHandle), only owner user is eligible.
+            val contextUserId = context.applicationInfo?.uid?.let { UserHandles.getUserId(it) } ?: Users.currentId()
+            if (Users.isParentProfile(contextUserId) && DhizukuOwner.isEnabled(context)
+                    && ! native.isDeviceOwnerApp(ownAdmin(context).packageName))  // Native device owner always wins.
+                DhizukuOwner.get(context)?.let { return it.manager to it.admin }
+            return native to null
         }
 
         lateinit var sAdmin: ComponentName

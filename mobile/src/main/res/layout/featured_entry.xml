@@ -43,7 +43,7 @@
                 android:layout_margin="@dimen/margin_small"
                 android:textAppearance="@android:style/TextAppearance.Material.Title"
                 android:textSize="18sp"
-                android:text="@{vm.title}" tools:text="@string/featured_greenify_title" />
+                android:text="@{vm.title}" tools:text="@string/featured_hail_title" />
 
             <TextView
                 android:id="@+id/featured_description"
@@ -58,7 +58,7 @@
                 android:layout_marginEnd="@dimen/margin_small"
                 android:textAppearance="@android:style/TextAppearance.Material.Body1"
                 android:textSize="14sp"
-                android:text="@{vm.description}" tools:text="@string/featured_greenify_description" />
+                android:text="@{vm.description}" tools:text="@string/featured_hail_description" />
 
             <Button
                 android:layout_width="wrap_content"

@@ -7,7 +7,7 @@
     <item android:id="@+id/menu_reinstall"    android:showAsAction="ifRoom" android:orderInCategory="6" android:title="@string/action_reinstall" />
 
     <item android:id="@+id/menu_suspend"      android:title="Suspend" android:showAsAction="never" android:orderInCategory="7" android:visible="false" />
-    <item android:id="@+id/menu_greenify"     android:title="@string/action_greenify" android:orderInCategory="8" android:showAsAction="never" />
+    <item android:id="@+id/menu_hail"         android:title="@string/action_hail" android:orderInCategory="8" android:showAsAction="never" />
     <item android:id="@+id/menu_shortcut"     android:title="@string/action_shortcut" android:orderInCategory="9" android:showAsAction="never" />
     <item android:id="@+id/menu_remove"       android:title="@string/action_remove" android:orderInCategory="10" android:showAsAction="never" />
     <item android:id="@+id/menu_uninstall"    android:title="@string/action_uninstall" android:orderInCategory="11" android:showAsAction="never" />

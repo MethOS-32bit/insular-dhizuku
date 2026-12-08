@@ -22,8 +22,6 @@
     <string name="featured_adb_secure_description">限制 ADB (Android Debugging Bridge) 終端執行危險指令（如安裝 APK、修改關鍵系統設定）的權限。\n\n如果授權煉妖壺對「界外」的管理權，還可以在整個裝置層面限制 ADB 終端權限（包括阻止物理連接的外部裝置透過 USB 讀取資料或不經用戶授權直接安裝應用程式）。</string>
     <string name="featured_managed_mainland_title">將控制擴展至「界外」</string>
     <string name="featured_managed_mainland_description">不僅可以凍結界外的應用程式，還能獲得一些此模式下獨有的功能。（詳細介紹參考線上說明文件）</string>
-    <string name="featured_greenify_title">綠色守護</string>
-    <string name="featured_greenify_description">在螢幕關閉後，自動凍結選擇的應用程式，除非它們仍然在工作中。</string>
     <string name="featured_icebox_title">冰箱</string>
     <string name="featured_icebox_description">輕鬆愉悅的應用凍結和啟動體驗。請確保在冰箱的工作模式設定中選擇「煉妖壺」。將其複製至壺中界即可管理和啟動壺中界的應用程式。</string>
     <string name="featured_appops_title">App Ops</string>
@@ -54,7 +52,6 @@
     <string name="action_freeze">凍結</string>
     <string name="action_unfreeze">解除凍結</string>
     <string name="action_shortcut">建立「解凍並啟動」快速啟動方式</string>
-    <string name="action_greenify">委託「綠色守護」自動凍結</string>
     <string name="action_app_settings">應用程式設定</string>
     <string name="action_remove">移除分身</string>
     <string name="action_uninstall">解除安裝</string>
@@ -76,9 +73,6 @@
     <string name="dialog_title_warning">注意</string>
     <string name="dialog_manual_setup"><b>致進階使用者</b>：\n這一限制可以透過在 USB 連接的電腦上進行手動操作繞過。</string>
     <string name="dialog_clone_incapable_explanation">抱歉，在 Android 5.1 之前，缺少內建的應用程式商店（如 Google Play）將無法完成應用程式分身。請參考「常見問題解答」中提供的解決方案。</string>
-    <string name="dialog_greenify_title">與綠色守護的協同</string>
-    <string name="dialog_greenify_explanation">基於節省記憶體和電量的原則，壺中界自身是後台純淨的，因此需要借助綠色守護精巧的狀態檢測和休眠管理實現應用程式的自動凍結（以休眠之名）。</string>
-    <string name="dialog_greenify_version_too_low">綠色守護需要升級到更新的版本</string>
     <string name="dialog_reactivate_message">通往壺中界的入口被意外關閉，請再次授權裝置管理權限以重新開啟。</string>
     <string name="dialog_destroy_message">確定希望毀滅整個壺中界？其中的應用程式分身和所有資料將會完全煙滅，無法復原。\n\n別擔心，外部的應用程式和資料不會受到任何影響。</string>
     <string name="dialog_destroy_message_for_managed_user">如果「界外」也在煉妖壺的管理下，由於 Android 系統施加的限制，您將無法再建立新的壺中界，除非撤除對「界外」的管理權。\n\n確定仍然希望毀滅此界？</string>
@@ -105,7 +99,6 @@
     <string name="toast_cannot_clone">抱歉，無法為 %1$s 分身。</string>
     <string name="toast_already_cloned">分身已存在</string>
     <string name="toast_shortcut_failed">快速啟動方式建立失敗</string>
-    <string name="toast_greenify_failed">綠色化失敗</string>
     <string name="toast_internal_error">抱歉，出現了內部異常，請退出後重新嘗試。</string>
     <string name="toast_error_freeze_failure">凍結失敗</string>
     <string name="toast_error_unfreeze_failure">解凍失敗</string>

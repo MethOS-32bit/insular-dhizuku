@@ -23,8 +23,6 @@
     <string name="featured_managed_mainland_title">Aumentar capacidade do Mainland</string>
 
     <string name="featured_managed_mainland_description">Assuma o controle de TODOS os apps (no Island e no Mainland) e se beneficie de recursos exclusivos. (mais detalhes em guia online)</string>
-    <string name="featured_greenify_title">Greenify</string>
-    <string name="featured_greenify_description">Depois que a tela for desligada, suspender automaticamente os apps selecionados se não estiverem em uso ativo.</string>
     <string name="featured_appops_title">App Ops</string>
     <string name="featured_appops_description">App Ops é uma ferramenta poderosa para bloquear seletivamente algumas intenções de acesso aos dados de apps de forma inteligente, mesmo que a permissão relacionada seja concedida pelo usuário.</string>
 
@@ -53,7 +51,6 @@ o ambiente de Sandbox. O Island nunca coleta dados relacionados à sua privacida
     <string name="action_freeze">Suspender</string>
     <string name="action_unfreeze">Ativar</string>
     <string name="action_shortcut">Criar botão Ativar &amp; atalho de Iniciar</string>
-    <string name="action_greenify">Auto-Suspensão com Greenify</string>
     <string name="action_app_settings">Configurações do App</string>
     <string name="action_remove">Excluir</string>
     <string name="action_uninstall">Desinstalar</string>
@@ -75,9 +72,6 @@ o ambiente de Sandbox. O Island nunca coleta dados relacionados à sua privacida
     <string name="dialog_title_warning">AVISO</string>
     <string name="dialog_manual_setup"><b>Para usuários avançados</b>:\nEsta limitação também poderia ser solucionada com uma única configuração manual via PC conectado ao USB.</string>
     <string name="dialog_clone_incapable_explanation">Desculpe, o Island não pode clonar apps sem uma Loja de apps integrada ao seu dispositivo (de preferência a loja de Google Play) até o Android 5.1. Consulte o FAQ para as soluções.</string>
-    <string name="dialog_greenify_title">Integração com Greenify</string>
-    <string name="dialog_greenify_explanation">Para economizar armazenamento e evitar o consumo desnecessário da bateria, o Island não tem serviço de segundo plano integrado. Em vez disso, ele delega o trabalho de suspensão automática à Greenify, aproveitando seu sofisticado gerenciamento automático de hibernação.</string>
-    <string name="dialog_greenify_version_too_low">Greenify precisa ser atualizado para uma versão mais recente.</string>
     <string name="dialog_reactivate_message">Island foi inesperadamente desativado, por favor, conceda a permissão de Administrador do Dispositivo para reativar.</string>
     <string name="dialog_destroy_message">Tem certeza que quer destruir todo no Island? Você perderá TODOS OS DADOS DO ISLAND.\n\nNão se preocupe, os apps e os dados fora do Island NUNCA serão afetados.</string>
     <string name="dialog_destroy_message_for_managed_user">Com a configuração atual do Mainland, você não pode recriar o espaço do Island a menos que o controle dele seja cedido.\n\nTem certeza de que quer destruir o Island?</string>
@@ -102,7 +96,6 @@ o ambiente de Sandbox. O Island nunca coleta dados relacionados à sua privacida
     <string name="toast_cannot_clone">Desculpe, não foi possível clonar %1$s.</string>
     <string name="toast_already_cloned">Já clonado</string>
     <string name="toast_shortcut_failed">Falha na criação do atalho</string>
-    <string name="toast_greenify_failed">Falha ao usar o greenify</string>
     <string name="toast_internal_error">Desculpe, ocorreu um erro interno, por favor reinicie este app e tente novamente.</string>
     <string name="toast_error_freeze_failure">Falha na suspensão</string>
     <string name="toast_error_unfreeze_failure">Falha ao re-ativar</string>

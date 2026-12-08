@@ -1,5 +1,10 @@
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <SwitchPreference android:key="@string/key_use_dhizuku"
+        android:title="@string/pref_use_dhizuku_title"
+        android:summary="@string/pref_use_dhizuku_summary"
+        android:persistent="false" />
+
     <CheckBoxPreference android:key="@string/key_preserve_app_ops"
         android:title="@string/pref_preserve_app_ops"
         android:summary="@string/pref_preserve_app_ops_description"

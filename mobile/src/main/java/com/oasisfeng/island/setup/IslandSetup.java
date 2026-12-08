@@ -35,6 +35,7 @@ import com.oasisfeng.island.mobile.R;
 import com.oasisfeng.island.shuttle.Shuttle;
 import com.oasisfeng.island.util.DeviceAdmins;
 import com.oasisfeng.island.util.DevicePolicies;
+import com.oasisfeng.island.util.DhizukuOwner;
 import com.oasisfeng.island.util.Hacks;
 import com.oasisfeng.island.util.Hacks.UserManagerHack;
 import com.oasisfeng.island.util.Hacks.UserManagerHack.UserInfo;
@@ -162,6 +163,12 @@ public class IslandSetup {
 	private static void deactivateDeviceOrProfileOwner(final Activity activity) {
 		Analytics.$().event("action_deactivate").send();
 		final DevicePolicies policies = new DevicePolicies(activity);
+		if (policies.isDhizukuOwner()) {	// Device owner belongs to Dhizuku: just stop using it, never clear it or its admin.
+			DhizukuOwner.setEnabled(activity, false);
+			activity.finishAffinity();
+			System.exit(0);
+			return;
+		}
 		if (policies.isActiveDeviceOwner())
 			policies.getManager().clearDeviceOwnerApp(activity.getPackageName());
 		else clearProfileOwner(policies);

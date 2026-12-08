@@ -194,7 +194,6 @@ class ApiDispatcher {
 
 	private static final Map<String/* pkg */, Integer/* signature hash */> sVerifiedCallers = new ArrayMap<>(2);
 	static {
-		sVerifiedCallers.put("com.oasisfeng.greenify", -373128424);
 		sVerifiedCallers.put("com.catchingnow.icebox", -502198281);
 	}
 

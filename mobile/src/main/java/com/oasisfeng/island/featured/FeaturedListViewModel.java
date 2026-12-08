@@ -19,6 +19,7 @@ import androidx.lifecycle.LiveData;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.oasisfeng.island.hail.HailClient;
 import com.oasisfeng.android.base.Scopes;
 import com.oasisfeng.android.databinding.ObservableSortedList;
 import com.oasisfeng.android.databinding.recyclerview.BindingRecyclerViewAdapter;
@@ -94,6 +95,10 @@ public class FeaturedListViewModel extends AndroidViewModel {
 					R.string.featured_adb_secure_description,0, map(adb_secure, enabled -> enabled ? R.string.action_disable : R.string.action_enable),
 					vm -> AdbSecure.toggleAdbSecure(activity, Objects.equals(vm.button.getValue(), R.string.action_enable), false));
 		}
+
+		if (has_profile && (SHOW_ALL || ! HailClient.isInstalled(app, Users.profile)))
+			addFeature(app, "hail", R.string.featured_hail_title, R.string.featured_hail_description, 0,
+					R.string.action_install, HailClient::openDownloadPage);
 
 		if (SHOW_ALL || ! is_mainland_owner)
 			addFeature(app, "managed_mainland", R.string.featured_managed_mainland_title, R.string.featured_managed_mainland_description, 0,

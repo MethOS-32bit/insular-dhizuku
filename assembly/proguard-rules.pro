@@ -35,3 +35,9 @@
 # More debugging info (line number)
 -renamesourcefileattribute SourceFile
 -keepattributes SourceFile,LineNumberTable
+
+# Dhizuku API (device owner sharing): AIDL stubs and the binder wrapper are used across processes.
+-keep class com.rosan.dhizuku.** { *; }
+-dontwarn com.rosan.dhizuku.**
+# Reflection target names are framework classes (not obfuscated), but keep the bypass helper intact.
+-keep class org.lsposed.hiddenapibypass.** { *; }

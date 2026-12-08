@@ -1,5 +1,6 @@
 package com.oasisfeng.island.data
 
+import com.oasisfeng.island.hail.HailClient
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -169,6 +170,7 @@ class IslandAppListProvider : AppListProvider<IslandAppInfo>() {
 
 		override fun onPackageAdded(pkg: String, user: UserHandle) {
 			refreshPackage(pkg, user, true)
+			if (pkg == HailClient.PACKAGE) HailClient.grantPermissionsInIsland(context(), user)  // Ready for Hail's "Island" mode.
 		}
 
 		override fun onPackageChanged(pkg: String, user: UserHandle) {

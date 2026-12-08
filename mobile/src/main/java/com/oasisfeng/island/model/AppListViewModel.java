@@ -47,7 +47,7 @@ import com.oasisfeng.island.controller.IslandAppControl;
 import com.oasisfeng.island.data.IslandAppInfo;
 import com.oasisfeng.island.data.IslandAppListProvider;
 import com.oasisfeng.island.featured.FeaturedListViewModel;
-import com.oasisfeng.island.greenify.GreenifyClient;
+import com.oasisfeng.island.hail.HailClient;
 import com.oasisfeng.island.mobile.BR;
 import com.oasisfeng.island.mobile.BuildConfig;
 import com.oasisfeng.island.mobile.R;
@@ -264,7 +264,7 @@ public class AppListViewModel extends BaseAppListViewModel<AppViewModel> {
 		menu.findItem(R.id.menu_remove).setVisible(installed && (exclusive ? system : (! system || app.shouldShowAsEnabled())));	// Disabled system app is treated as "removed".
 		menu.findItem(R.id.menu_uninstall).setVisible(installed && exclusive && ! system);	// "Uninstall" for exclusive user app, "Remove" for exclusive system app.
 		menu.findItem(R.id.menu_shortcut).setVisible(installed && is_managed && app.isLaunchable() && app.enabled);
-		menu.findItem(R.id.menu_greenify).setVisible(installed && is_managed && app.enabled);
+		menu.findItem(R.id.menu_hail).setVisible(installed && is_managed && app.enabled && ! HailClient.PACKAGE.equals(app.packageName));
 
 		if (BuildConfig.DEBUG) menu.findItem(R.id.menu_suspend).setVisible(! placeholder).setTitle(app.isSuspended() ? "Unsuspend" : "Suspend");
 	}
@@ -328,8 +328,8 @@ public class AppListViewModel extends BaseAppListViewModel<AppViewModel> {
 			onReinstallRequested(context);
 		} else if (id == R.id.menu_shortcut) {
 			onShortcutRequested(context);
-		} else if (id == R.id.menu_greenify) {
-			onGreenifyRequested(context);
+		} else if (id == R.id.menu_hail) {
+			onHailRequested(context);
 		} else if (id == R.id.menu_suspend) {
 			final boolean done = IslandAppControl.setSuspended(app, ! app.isSuspended());
 			Toast.makeText(context, done ? "Done" : "Failed", LENGTH_SHORT).show();
@@ -358,32 +358,12 @@ public class AppListViewModel extends BaseAppListViewModel<AppViewModel> {
 		IslandAppShortcut.requestPin(context, app);
 	}
 
-	private void onGreenifyRequested(final Context context) {
+	private void onHailRequested(final Context context) {
 		if (mSelection.getValue() == null) return;
 		final IslandAppInfo app = mSelection.getValue().info();
-		Analytics.$().event("action_greenify").with(ITEM_ID, app.packageName).send();
-
-		final String mark = "greenify-explained";
-		final Boolean greenify_ready = GreenifyClient.checkGreenifyVersion(context);
-		final boolean greenify_installed = greenify_ready != null;
-		final boolean unavailable_or_version_too_low = greenify_ready == null || ! greenify_ready;
-		if (unavailable_or_version_too_low || ! Scopes.app(context).isMarked(mark)) {
-			String message = context.getString(R.string.dialog_greenify_explanation);
-			if (greenify_installed && unavailable_or_version_too_low)
-				message += "\n\n" + context.getString(R.string.dialog_greenify_version_too_low);
-			final int button = ! greenify_installed ? R.string.action_install : ! greenify_ready ? R.string.action_upgrade : R.string.action_continue;
-			new AlertDialog.Builder(context).setTitle(R.string.dialog_greenify_title).setMessage(message).setPositiveButton(button, (d, w) -> {
-				if (! unavailable_or_version_too_low) {
-					Scopes.app(context).markOnly(mark);
-					greenify(context, app);
-				} else GreenifyClient.openInAppMarket(context);
-			}).show();
-		} else greenify(context, app);
-	}
-
-	private static void greenify(final Context context, final IslandAppInfo app) {
-		if (! GreenifyClient.greenify(context, app.packageName, app.user))
-			Toast.makeText(context, R.string.toast_greenify_failed, Toast.LENGTH_LONG).show();
+		Analytics.$().event("action_hail").with(ITEM_ID, app.packageName).send();
+		final Activity activity = Activities.findActivityFrom(context);
+		if (activity != null) HailClient.requestAutoFreeze(activity, app);
 	}
 
 	private void onReinstallRequested(final Context context) {

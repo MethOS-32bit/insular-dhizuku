@@ -11,6 +11,41 @@ This is a fork based on the excellent [Island](https://github.com/oasisfeng/isla
     alt="下载应用，请到 F-Droid"
     height="80">](https://f-droid.org/packages/com.oasisfeng.island.fdroid)
 
+## This fork: Dhizuku + Hail
+
+This branch (`dhizuku-hail`) adds two things on top of Insular:
+
+### 1. Device owner via [Dhizuku](https://github.com/iamr0s/Dhizuku)
+
+Insular's Mainland features (freezing, suspending and managing apps outside the work profile, a.k.a. "God mode") normally need Insular itself to be the device owner. With this fork, Insular can **borrow the device owner privilege shared by Dhizuku** instead.
+
+* **Settings → General → "Manage Mainland with Dhizuku"**: turn it on and approve Insular in Dhizuku's prompt.
+* On a device where Dhizuku is already the device owner, setup no longer stops at "device is managed by Dhizuku". It offers a **Use Dhizuku** button instead.
+* How it works: `DhizukuOwner` makes a `DevicePolicyManager` with Dhizuku's package identity and swaps its `IDevicePolicyManager` binder for one wrapped by `Dhizuku.binderWrapper()`. `DevicePolicies` uses that manager with Dhizuku's admin component in the owner user. All existing call sites keep working unchanged.
+* Safety:
+  * If Insular is itself the device owner, that always takes priority over Dhizuku.
+  * "Deactivate" in Dhizuku mode only turns Dhizuku mode off. It never clears the device owner or removes Dhizuku's admin.
+  * The restrictions provider and delegated scopes register Insular's own components, so they are only set up when Insular is the real owner.
+* Not covered: silent installs and device-owner provisioning still need Insular to be the real device owner. They go through `PackageInstaller` and provisioning, not `DevicePolicyManager`.
+
+### 2. Auto-freeze with [Hail](https://github.com/aistra0528/Hail), replacing Greenify
+
+Greenify is gone. **"Auto-freeze with Hail"** in an app's menu sets up the app for Hail:
+
+* **Apps in Island**: install Hail *inside* Island (or "Clone" it in from Mainland) and set its working mode to **Island – Hide**. Hail then decides *when* to freeze (e.g. after screen-off, tags, tiles), and Insular, as profile owner, does the freezing through its `com.oasisfeng.island.action.FREEZE` API.
+  * Insular grants Hail the `FREEZE_PACKAGE` / `SUSPEND_PACKAGE` permissions automatically, both when Hail is installed in Island and when you use the action.
+* **Apps in Mainland**: Hail freezes them itself in its **Dhizuku** mode.
+* The action opens Hail's per-app sheet in the right user. Tap **Freeze** there to add the app to Hail's list.
+* Hail finds Insular by its package name `com.oasisfeng.island.fdroid`, so build the **F-Droid flavor** (`assembleCompleteFdroidDebug`/`Release`).
+
+### Building
+
+```
+git clone --recurse-submodules <this repo>
+./gradlew assembleCompleteFdroidDebug
+```
+A GitHub Actions workflow (`.github/workflows/build.yml`) builds the debug APK and uploads it as an artifact. The `libs/setup-wizard` submodule now points to its GitHub mirror, because `gitea.angry.im` is often unreachable.
+
 ## Documentation
 
 On how to enable Insular via `adb`, cross-profile file access, God mode (extending app control to apps outside the Work Profile), differences from [Island](https://github.com/oasisfeng/island), etc, see [the documentation](https://secure-system.gitlab.io/Insular/).

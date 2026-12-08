@@ -5,6 +5,7 @@ package com.oasisfeng.island.settings
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
 import android.os.Build.VERSION.SDK_INT
 import android.os.Build.VERSION_CODES.O
 import android.os.Build.VERSION_CODES.P
@@ -20,7 +21,10 @@ import com.oasisfeng.island.mobile.R
 import com.oasisfeng.island.settings.IslandSettings.BooleanSetting
 import com.oasisfeng.island.shortcut.IslandAppShortcut
 import com.oasisfeng.island.util.DPM
+import com.oasisfeng.island.MainActivity
 import com.oasisfeng.island.util.DevicePolicies
+import com.oasisfeng.island.util.DhizukuOwner
+import com.oasisfeng.island.util.Users
 import com.oasisfeng.island.util.Modules
 import com.oasisfeng.island.util.Permissions
 import eu.chainfire.libsuperuser.Shell
@@ -40,6 +44,23 @@ class GeneralPreferenceFragment: SettingsActivity.SubPreferenceFragment(R.xml.pr
         val context = activity; val settings = IslandSettings(context)
 
         if (SDK_INT >= O) setup<Preference>(R.string.key_launch_shortcut_prefix) { remove(this) }
+
+        setup<TwoStatePreference>(R.string.key_use_dhizuku) {
+            val dpm = context.getSystemService(DPM::class.java)
+            if (! Users.isParentProfile() || dpm.isDeviceOwnerApp(Modules.MODULE_ENGINE)) return@setup remove(this)  // Not needed as real device owner.
+            if (! DhizukuOwner.isInstalled(context)) {
+                isChecked = false; isEnabled = false; setSummary(R.string.pref_use_dhizuku_not_installed); return@setup }
+            isChecked = DhizukuOwner.isEnabled(context)
+            onChange { enabling -> false/* applied asynchronously */.also {
+                if (! enabling) {
+                    DhizukuOwner.setEnabled(context, false); isChecked = false
+                    return@also restartMainUi() }
+                if (! DhizukuOwner.isAvailable(context)) return@also Toast.makeText(context, R.string.toast_dhizuku_unavailable, Toast.LENGTH_LONG).show()
+                DhizukuOwner.requestPermission(context) { granted ->
+                    if (! granted) return@requestPermission Toast.makeText(context, R.string.toast_dhizuku_permission_denied, Toast.LENGTH_LONG).show()
+                    DhizukuOwner.setEnabled(context, true); isChecked = true
+                    Toast.makeText(context, R.string.toast_dhizuku_enabled, Toast.LENGTH_LONG).show()
+                    restartMainUi() }}}}
 
         setupSetting(settings.DynamicShortcutLabel(), visible = SDK_INT >= O, onChange = @RequiresApi(O) { true.also {
             Toast.makeText(context, R.string.prompt_updating_shortcuts, Toast.LENGTH_LONG).show()
@@ -73,6 +94,12 @@ class GeneralPreferenceFragment: SettingsActivity.SubPreferenceFragment(R.xml.pr
 
         setupSetting(settings.AppSettingsHelper())
         setupSetting(settings.AppSettingsHelperExtended())
+    }
+
+    private fun restartMainUi() {
+        val activity = activity ?: return
+        activity.finishAffinity()
+        activity.startActivity(Intent(activity, MainActivity::class.java))
     }
 
     private fun setupSetting(setting: BooleanSetting, visible: Boolean = true, onChange: (Preference.() -> Boolean)? = null)

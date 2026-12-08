@@ -121,7 +121,7 @@ class DelegatedScopeAuthorization : RestrictionsReceiver() {
 
     class Initializer : PseudoContentProvider() { override fun onCreate(): Boolean {
         val context = context(); val policies = DevicePolicies(context)
-        if (policies.isProfileOrDeviceOwnerOnCallingUser) try {
+        if (policies.isProfileOwner || policies.isActiveDeviceOwner) try {     // Not with Dhizuku: these register Insular's own components.
             policies.execute(DevicePolicyManager::setRestrictionsProvider, ComponentName(context, DelegatedScopeAuthorization::class.java))
             // This allows us (thus API caller) to call DevicePolicyManager APIs with null as admin component argument.
             if (SDK_INT >= O) policies.execute(DevicePolicyManager::setDelegatedScopes, context.packageName, listOf(DELEGATION_PACKAGE_ACCESS))

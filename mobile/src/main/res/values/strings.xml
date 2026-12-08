@@ -22,8 +22,6 @@
     <string name="featured_adb_secure_description">Restrict ADB (Android Debugging Bridge) shell from executing dangerous commands (install APK, change settings and etc.).\n\nIf Mainland is also managed by Island, this could protect the whole device (including data sniffing or sneaky app installation via USB cable from physically connected external device).</string>
     <string name="featured_managed_mainland_title">Extend the power to Mainland</string>
     <string name="featured_managed_mainland_description">Take control of ALL apps (in both Island and Mainland) and benefit from exclusive features. (more details in online guide)</string>
-    <string name="featured_greenify_title">Greenify</string>
-    <string name="featured_greenify_description">Automatically freeze selected apps if not in active use, after screen goes off.</string>
     <string name="featured_icebox_title">Ice Box</string>
     <string name="featured_icebox_description">Easy and pleasant app launching experience for frozen apps. Be sure to select \"Island\" as Work Mode in the settings of Ice Box. To manage apps in Island, clone Ice Box and launch it in Island.</string>
     <string name="featured_appops_title">App Ops</string>
@@ -56,7 +54,6 @@ the sandbox environment. Island never collect data related to your privacy, plea
     <string name="action_freeze">Freeze</string>
     <string name="action_unfreeze">Unfreeze</string>
     <string name="action_shortcut">Create Unfreeze &amp; Launch shortcut</string>
-    <string name="action_greenify">Auto-freeze with Greenify</string>
     <string name="action_app_settings">App settings</string>
     <string name="action_remove">Remove</string>
     <string name="action_uninstall">Uninstall</string>
@@ -84,9 +81,6 @@ the sandbox environment. Island never collect data related to your privacy, plea
     <string name="dialog_title_warning">WARNING</string>
     <string name="dialog_manual_setup"><b>For advanced user</b>:\nThis limitation could also be circumvented with one-time manual setup via USB-connected PC.</string>
     <string name="dialog_clone_incapable_explanation">Sorry, Island cannot clone apps without a proper built-in app market on your device (preferable Google Play Store) until Android 5.1. Please refer to the FAQ for solutions.</string>
-    <string name="dialog_greenify_title">Greenify integration</string>
-    <string name="dialog_greenify_explanation">To save memory and avoid unnecessary battery consumption, Island has no background services in design. Instead it delegates the automatic freezing job to Greenify, taking advantage of its sophisticated automatic hibernation management.</string>
-    <string name="dialog_greenify_version_too_low">Greenify needs to be upgraded to a newer version.</string>
     <string name="dialog_reactivate_message">Island was unexpectedly deactivated, please grant the Device Admin permission to re-activate.</string>
     <string name="dialog_destroy_message">Are you sure you want to destroy the whole Island? You will LOSE ALL THE DATA IN ISLAND.\n\nDon\'t worry, apps and data outside Island will NEVER be affected.</string>
     <string name="dialog_destroy_message_for_managed_user">If Mainland is also managed by Island, you cannot re-create Island space unless the control for Mainland is rescinded.\n\nAre you sure you still want to destroy the Island?</string>
@@ -113,7 +107,6 @@ the sandbox environment. Island never collect data related to your privacy, plea
     <string name="toast_cannot_clone">Sorry, unable to clone %1$s.</string>
     <string name="toast_already_cloned">Already cloned</string>
     <string name="toast_shortcut_failed">Failed to create the shortcut</string>
-    <string name="toast_greenify_failed">Failed to greenify</string>
     <string name="toast_internal_error">Sorry, an internal error occurred, please restart this app and try again.</string>
     <string name="toast_error_freeze_failure">Failed to freeze</string>
     <string name="toast_error_unfreeze_failure">Failed to unfreeze</string>
@@ -239,4 +232,24 @@ the sandbox environment. Island never collect data related to your privacy, plea
     <string name="tip_critical_package_required">Critical app (or component) required</string>
     <string name="tip_critical_package_message">\"%1$s\" is a critical system component required inside Island for Android system to work properly.\n\nTake action now to avoid unexpected app or system malfunction.</string>
 
+    <!-- Hail integration (replaces Greenify) -->
+    <string name="action_hail">Auto-freeze with Hail</string>
+    <string name="dialog_hail_title">Hail integration</string>
+    <string name="dialog_hail_explanation_island">Hail decides when to freeze (e.g. after the screen turns off), and Insular does the freezing inside Island.\n\nIn Hail (the copy inside Island), set Settings → Working mode → <b>Island – Hide</b>. Insular has already granted Hail the permission it needs.\n\nIn the next screen, tap \"Freeze\" to add this app to Hail.</string>
+    <string name="dialog_hail_explanation_mainland">Hail can freeze apps in Mainland by itself.\n\nIn Hail, set Settings → Working mode → <b>Dhizuku</b> (or Device Owner).\n\nIn the next screen, tap \"Freeze\" to add this app to Hail.</string>
+    <string name="dialog_hail_not_installed">Hail is not installed. Hail is a free, open-source app that automatically freezes apps.</string>
+    <string name="dialog_hail_not_installed_island">Hail is not installed in Island. Install Hail inside Island, so it can ask Insular to freeze apps there.</string>
+    <string name="dialog_hail_clone_into_island">Hail is installed in Mainland but not in Island. Find Hail in the Mainland tab and use \"Clone\" to install it into Island, then try again.</string>
+    <string name="toast_hail_failed">Failed to open Hail</string>
+    <string name="featured_hail_title">Hail</string>
+    <string name="featured_hail_description">Automatically freeze apps in Island when not in use, e.g. after the screen turns off. Insular does the freezing, Hail decides when.</string>
+
+    <!-- Dhizuku integration -->
+    <string name="pref_use_dhizuku_title">Manage Mainland with Dhizuku</string>
+    <string name="pref_use_dhizuku_summary">Use the device owner privilege shared by Dhizuku to freeze and manage apps in Mainland, without making Insular the device owner.</string>
+    <string name="pref_use_dhizuku_not_installed">Dhizuku is not installed</string>
+    <string name="button_use_dhizuku">Use Dhizuku</string>
+    <string name="toast_dhizuku_unavailable">Dhizuku is not activated or not running</string>
+    <string name="toast_dhizuku_permission_denied">Dhizuku permission denied</string>
+    <string name="toast_dhizuku_enabled">Insular now manages Mainland through Dhizuku</string>
 </resources>

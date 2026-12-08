@@ -32,6 +32,8 @@ import com.oasisfeng.island.mobile.BuildConfig;
 import com.oasisfeng.island.mobile.R;
 import com.oasisfeng.island.util.DeviceAdmins;
 import com.oasisfeng.island.util.DevicePolicies;
+import com.oasisfeng.island.util.DhizukuOwner;
+import com.oasisfeng.island.MainActivity;
 import com.oasisfeng.island.util.Modules;
 import com.oasisfeng.island.util.Users;
 
@@ -122,6 +124,7 @@ public class SetupViewModel implements Parcelable {
 			final SetupViewModel error = buildErrorVM(R.string.setup_error_managed_device, reason("managed_device").with(ITEM_ID, device_owner));
 			error.message_params = new String[] { owner_label != null ? owner_label.toString() : device_owner };
 			error.action_extra = 0;		// Disable the manual-setup prompt, because device owner cannot be removed by 3rd-party.
+			if (DhizukuOwner.DHIZUKU_PACKAGE.equals(device_owner)) error.action_extra = R.string.button_use_dhizuku;	// Borrow it instead.
 			return error;
 		}
 
@@ -144,6 +147,17 @@ public class SetupViewModel implements Parcelable {
 			button_next.set(0);
 			mIncompleteSetupAcked = true;
 			view.setVisibility(View.GONE);
+		} else if (action_extra == R.string.button_use_dhizuku) {
+			DhizukuOwner.requestPermission(context, granted -> {
+				if (! granted) Toast.makeText(context, R.string.toast_dhizuku_permission_denied, Toast.LENGTH_LONG).show();
+				else {
+					DhizukuOwner.setEnabled(context, true);
+					final Activity activity = Activities.findActivityFrom(context);
+					if (activity != null) activity.finishAffinity();
+					context.startActivity(new Intent(context, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+				}
+				return kotlin.Unit.INSTANCE;
+			});
 		} else if (action_extra == R.string.button_setup_island_with_root) {
 			IslandSetup.requestProfileOwnerSetupWithRoot(Activities.findActivityFrom(context));
 		} else throw new IllegalStateException();
